@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Predictor AI | ЮФУ</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Университетский бейдж */
+        .university-badge {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-bottom: 2px solid #22c55e;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .university-badge h3 {
+            color: #22c55e;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .university-badge p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #22c55e, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        textarea {
+            width: 100%;
+            max-width: 800px;
+            display: block;
+            margin: 0 auto;
+            height: 120px;
+            border-radius: 16px;
+            padding: 15px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #1e293b;
+            border: 2px solid #334155;
+            color: #f1f5f9;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        textarea::placeholder {
+            color: #64748b;
+        }
+
+        .button-wrapper {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        button {
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(34, 197, 94, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #22c55e;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #sentimentBox {
+            text-align: center;
+            padding: 20px;
+        }
+
+        #sentimentBox h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .sentiment-positive h2 { color: #22c55e; }
+        .sentiment-negative h2 { color: #ef4444; }
+        .sentiment-neutral h2 { color: #f59e0b; }
+
+        #similar {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        #similar p {
+            margin: 12px 0;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        #similar hr {
+            border-color: #334155;
+            margin: 10px 0;
+        }
+
+        /* Стили для скроллбара */
+        #similar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #similar::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        #similar::-webkit-scrollbar-thumb {
+            background: #22c55e;
+            border-radius: 10px;
+        }
+
+        /* Футер */
+        footer {
+            background: #0a0f1a;
+            margin-top: 50px;
+            padding: 40px 20px 20px;
+            border-top: 1px solid #22c55e;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            color: #22c55e;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .footer-section p {
+            color: #94a3b8;
+            line-height: 1.6;
+            font-size: 0.9rem;
+            margin: 5px 0;
+        }
+
+        .footer-section .university {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .footer-section .thesis {
+            font-style: italic;
+            border-left: 3px solid #22c55e;
+            padding-left: 12px;
+            margin-top: 10px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid #1e293b;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .footer-bottom a {
+            color: #22c55e;
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            text-decoration: underline;
+        }
+
+        .badge-year {
+            display: inline-block;
+            background: #22c55e20;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .footer-main {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-section .thesis {
+                border-left: none;
+                border-top: 3px solid #22c55e;
+                padding-top: 10px;
+            }
+        }
+
+        /* Анимация загрузки */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #22c55e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="university-badge">
+        <h3>🏛️ Южный федеральный университет</h3>
+        <p>Институт компьютерных технологий и информационной безопасности</p>
+    </div>
+
+    <h1>📊 Машинное обучение для оценки репутационных рисков<br>финансовых организаций в цифровой среде</h1>
+
+    <textarea id="news" placeholder="Введите новость для анализа репутационных рисков..."></textarea>
+    
+    <div class="button-wrapper">
+        <button onclick="predict()" id="analyzeBtn">🔍 Анализировать</button>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>📉 Влияние на акции</h3>
+            <canvas id="stockChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>💬 Распределение отзывов</h3>
+            <canvas id="reviewChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Тональность</h3>
+            <div id="sentimentBox">
+                <p style="color: #64748b;">Ожидание анализа...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🔍 Похожие события</h3>
+            <div id="similar">
+                <p style="color: #64748b;">Результаты появятся после анализа</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-main">
+            <div class="footer-section">
+                <h4>🏛️ Южный федеральный университет</h4>
+                <p class="university">Институт компьютерных технологий и информационной безопасности</p>
+                <p>Кафедра информационно-аналитических систем безопасности</p>
+                <p>Направление: 10.03.01 Информационная безопасность</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>📄 Выпускная квалификационная работа</h4>
+                <p><strong>Тема:</strong> Машинное обучение для оценки репутационных рисков финансовых организаций в цифровой среде</p>
+                <p><strong>Выполнила:</strong> А. Р. Кашликова (КТбо4-12)</p>
+                <div class="thesis">
+                    <p>📅 Таганрог, 2025</p>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>⚙️ О проекте</h4>
+                <p>Интеллектуальная система оценки репутационных рисков на основе анализа новостного потока и социальных медиа</p>
+                <p>Используемые технологии: Python, FastAPI, машинное обучение, NLP</p>
+                <div class="badge-year">© 2025 ЮФУ</div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2025 Южный федеральный университет | Министерство науки и высшего образования РФ</p>
+            <p>Разработано в рамках ВКР | Все права защищены</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+let stockChart, reviewChart;
+
+async function predict() {
+    const news = document.getElementById("news").value;
+    
+    if (!news.trim()) {
+        alert("Пожалуйста, введите текст новости для анализа");
+        return;
+    }
+    
+    const btn = document.getElementById("analyzeBtn");
+    const originalText = btn.innerHTML;
+    btn.innerHTML = "⏳ Анализируем... <span class='loading'></span>";
+    btn.disabled = true;
+
+    try {
+        const res = await fetch("/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({news})
+        });
+
+        const data = await res.json();
+
+        // 🎯 sentiment с цветовой индикацией
+        const sentimentBox = document.getElementById("sentimentBox");
+        const sentimentClass = `sentiment-${data.sentiment.toLowerCase()}`;
+        const sentimentColor = data.sentiment.toLowerCase() === 'positive' ? '#22c55e' : 
+                               data.sentiment.toLowerCase() === 'negative' ? '#ef4444' : '#f59e0b';
+        
+        sentimentBox.innerHTML = `
+            <h2 style="color: ${sentimentColor}">${data.sentiment === 'positive' ? '😊 ПОЗИТИВНЫЙ' : 
+                                                       data.sentiment === 'negative' ? '😠 НЕГАТИВНЫЙ' : '😐 НЕЙТРАЛЬНЫЙ'}</h2>
+            <p>Уверенность: ${data.confidence.toFixed(1)}%</p>
+            <div style="background: #334155; border-radius: 10px; height: 8px; margin-top: 10px;">
+                <div style="background: ${sentimentColor}; width: ${data.confidence}%; height: 8px; border-radius: 10px;"></div>
+            </div>
+        `;
+
+        // 📉 stock chart
+        if (stockChart) stockChart.destroy();
+        
+        const stockColor = data.stock >= 0 ? '#22c55e' : '#ef4444';
+        stockChart = new Chart(document.getElementById("stockChart"), {
+            type: 'bar',
+            data: {
+                labels: ["Акции"],
+                datasets: [{
+                    label: "Изменение %",
+                    data: [data.stock],
+                    backgroundColor: stockColor,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: '#334155' }
+                    }
+                }
+            }
+        });
+
+        // 💬 reviews chart
+        if (reviewChart) reviewChart.destroy();
+
+        reviewChart = new Chart(document.getElementById("reviewChart"), {
+            type: 'bar',
+            data: {
+                labels: ["Негативные", "Позитивные"],
+                datasets: [{
+                    data: [data.negative, data.positive],
+                    backgroundColor: ['#ef4444', '#22c55e'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: '#334155' },
+                        beginAtZero: true,
+                        max: 100
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        // 🔍 similar
+        let html = "";
+        if (data.similar && data.similar.length > 0) {
+            data.similar.forEach((e, i) => {
+                const stockClass = e.stock >= 0 ? '📈' : '📉';
+                html += `<p><b>${i+1}</b>. ${e.text.substring(0, 100)}${e.text.length > 100 ? '...' : ''}<br>
+                ${stockClass} ${e.stock > 0 ? '+' : ''}${e.stock}% | 😞 ${e.neg}% | 😊 ${e.pos}%</p><hr>`;
+            });
+        } else {
+            html = "<p style='color: #64748b;'>Нет похожих событий в базе</p>";
+        }
+        document.getElementById("similar").innerHTML = html;
+        
+    } catch (error) {
+        console.error("Ошибка:", error);
+        alert("Ошибка при анализе. Проверьте подключение к серверу.");
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
